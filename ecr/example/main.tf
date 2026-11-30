@@ -1,5 +1,5 @@
 module "ecr" {
-  source = "github.com/fiap-tech-challenge-devops/terraform-aws-modules//ecr?ref=main"
+  source = "../"
 
   namespace = var.namespace
 

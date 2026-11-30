@@ -10,7 +10,7 @@ locals {
   # módulo declara >= 5.40. O name está deprecado no 6 mas continua funcionando,
   # então é o único que atende a faixa inteira. Revisar quando a biblioteca subir
   # o piso para 6.
-  region = coalesce(var.region, data.aws_region.current.name)
+  region = coalesce(var.region, data.aws_region.current.region)
 
   controller_role_name    = coalesce(var.controller_role_name, "${var.cluster_name}-karpenter-controller")
   node_role_name          = coalesce(var.node_role_name, "${var.cluster_name}-karpenter-node")

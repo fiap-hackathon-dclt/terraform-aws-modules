@@ -18,7 +18,7 @@ Diferente dos demais módulos da biblioteca, este cria **vários recursos por in
 
 ```hcl
 module "ecr" {
-  source = "github.com/fiap-tech-challenge-devops/terraform-aws-modules//ecr?ref=v1.0.0"
+  source = "github.com/fiap-hackathon-dclt/terraform-aws-modules//ecr?ref=v1.0.0"
 
   namespace = "togglemaster"
 

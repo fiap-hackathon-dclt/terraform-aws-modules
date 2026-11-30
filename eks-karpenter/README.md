@@ -21,7 +21,7 @@ O módulo **não instala o chart Helm** e **não exige os providers `helm`/`kube
 
 ```hcl
 module "karpenter" {
-  source = "github.com/fiap-tech-challenge-devops/terraform-aws-modules//eks-karpenter?ref=v1.0.0"
+  source = "github.com/fiap-hackathon-dclt/terraform-aws-modules//eks-karpenter?ref=v1.0.0"
 
   cluster_name      = module.eks.cluster_name
   oidc_provider_arn = module.eks.oidc_provider_arn
@@ -102,7 +102,7 @@ Serve para pipelines e geração de manifests lerem os valores sem acessar o tfs
 | Nome      | Versão   |
 |-----------|----------|
 | terraform | >= 1.5   |
-| aws       | >= 5.40  |
+| aws       | >= 6.0   |
 
 ## Variáveis de entrada
 

@@ -37,7 +37,7 @@ data "aws_iam_policy_document" "analytics" {
 }
 
 module "irsa_analytics" {
-  source = "github.com/fiap-tech-challenge-devops/terraform-aws-modules//iam-irsa?ref=main"
+  source = "github.com/fiap-hackathon-dclt/terraform-aws-modules//iam-irsa?ref=v1.0.0"
 
   name              = "role-eks-togglemaster-analytics"
   oidc_provider_arn = module.eks.oidc_provider_arn

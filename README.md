@@ -6,7 +6,7 @@ Um módulo aqui encapsula **como** um recurso é criado: criptografia, rede, IAM
 
 ## Origem
 
-Esta biblioteca é a cópia da [biblioteca do ToggleMaster](https://github.com/fiap-tech-challenge-devops/terraform-aws-modules) na tag `v0.1.0`, onde os módulos foram construídos e validados ao longo das Fases 3 e 4. Chegaram aqui **sem alteração**; as adaptações para a SolidaryTech entram como tags novas.
+Esta biblioteca é a cópia da [biblioteca do ToggleMaster](https://github.com/fiap-tech-challenge-devops/terraform-aws-modules) na tag `v0.1.0`, onde os módulos foram construídos e validados ao longo das Fases 3 e 4. As adaptações para a SolidaryTech entram como tags novas, a partir da `v1.0.0`.
 
 ## Módulos
 
@@ -48,4 +48,13 @@ module "vpc" {
 
 ## Versionamento
 
-O esquema de numeração das tags desta org ainda está em aberto: ver [ADR 0002](https://github.com/fiap-hackathon-dclt/.github/blob/main/docs/decisoes/0002-base-do-togglemaster-copiada-para-a-org.md).
+Uma tag por repositório, em versionamento semântico, começando em **`v1.0.0`**, a primeira adaptada à SolidaryTech. A numeração do ToggleMaster (`v0.1.0`) não continua aqui ([ADR 0026](https://github.com/fiap-hackathon-dclt/.github/blob/main/docs/decisoes/0026-provider-aws-6-e-modulos-v1.md)).
+
+### O que mudou na v1.0.0
+
+Todos os módulos foram validados com o Terraform 1.17 e o provider AWS 6. Dois usavam `data.aws_region.current.name`, obsoleto no provider 6, e passaram para `data.aws_region.current.region`, que só existe a partir dele:
+
+| Módulo | Provider AWS |
+|---|---|
+| `eks-aws-lb-controller`, `eks-karpenter` | `>= 6.0` |
+| os demais | `>= 5.40` |

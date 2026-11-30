@@ -1,5 +1,5 @@
 module "sqs" {
-  source = "github.com/fiap-tech-challenge-devops/terraform-aws-modules//sqs?ref=main"
+  source = "../"
 
   name = var.name
 

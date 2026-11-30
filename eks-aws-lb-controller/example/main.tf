@@ -1,5 +1,5 @@
 module "vpc" {
-  source = "github.com/fiap-tech-challenge-devops/terraform-aws-modules//vpc?ref=main"
+  source = "../../vpc"
 
   name       = "${var.cluster_name}-vpc"
   cidr_block = "10.0.0.0/16"
@@ -27,7 +27,7 @@ module "vpc" {
 }
 
 module "eks" {
-  source = "github.com/fiap-tech-challenge-devops/terraform-aws-modules//eks?ref=main"
+  source = "../../eks"
 
   cluster_name    = var.cluster_name
   cluster_version = var.cluster_version
@@ -60,7 +60,7 @@ module "eks" {
 }
 
 module "lb_controller" {
-  source = "github.com/fiap-tech-challenge-devops/terraform-aws-modules//eks-aws-lb-controller?ref=main"
+  source = "../"
 
   cluster_name      = module.eks.cluster_name
   oidc_provider_arn = module.eks.oidc_provider_arn

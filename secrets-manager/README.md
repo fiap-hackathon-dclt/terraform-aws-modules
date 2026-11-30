@@ -23,7 +23,7 @@ Secret multi-campo (consumido por `property` no External Secrets):
 
 ```hcl
 module "rds_secret" {
-  source = "github.com/fiap-tech-challenge-devops/terraform-aws-modules//secrets-manager?ref=main"
+  source = "github.com/fiap-hackathon-dclt/terraform-aws-modules//secrets-manager?ref=v1.0.0"
 
   name = "togglemaster/rds/auth"
 
@@ -44,7 +44,7 @@ Secret de string única:
 
 ```hcl
 module "api_key" {
-  source = "github.com/fiap-tech-challenge-devops/terraform-aws-modules//secrets-manager?ref=main"
+  source = "github.com/fiap-hackathon-dclt/terraform-aws-modules//secrets-manager?ref=v1.0.0"
 
   name          = "togglemaster/evaluation/api-key"
   secret_string = random_password.api_key.result
