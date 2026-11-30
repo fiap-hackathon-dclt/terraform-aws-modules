@@ -13,7 +13,7 @@ Diferente dos módulos de VPC, EKS e RDS, o DynamoDB é **serverless e regional*
 
 ```hcl
 module "dynamodb_sessions" {
-  source = "github.com/fiap-tech-challenge-devops/terraform-aws-modules//dynamodb?ref=main"
+  source = "github.com/fiap-hackathon-dclt/terraform-aws-modules//dynamodb?ref=v1.0.0"
 
   name     = "sessions"
   hash_key = "session_id"
@@ -35,7 +35,7 @@ Exemplo com sort key e GSI:
 
 ```hcl
 module "dynamodb_orders" {
-  source = "github.com/fiap-tech-challenge-devops/terraform-aws-modules//dynamodb?ref=main"
+  source = "github.com/fiap-hackathon-dclt/terraform-aws-modules//dynamodb?ref=v1.0.0"
 
   name      = "orders"
   hash_key  = "customer_id"

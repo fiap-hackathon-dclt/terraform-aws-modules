@@ -6,12 +6,12 @@ Os módulos são referenciados **diretamente do GitHub** (branch `main`), então
 
 ```hcl
 module "vpc" {
-  source = "github.com/fiap-tech-challenge-devops/terraform-aws-modules//vpc?ref=main"
+  source = "github.com/fiap-hackathon-dclt/terraform-aws-modules//vpc?ref=v1.0.0"
   # ...
 }
 
 module "eks" {
-  source = "github.com/fiap-tech-challenge-devops/terraform-aws-modules//eks?ref=main"
+  source = "github.com/fiap-hackathon-dclt/terraform-aws-modules//eks?ref=v1.0.0"
   # ...
 }
 ```

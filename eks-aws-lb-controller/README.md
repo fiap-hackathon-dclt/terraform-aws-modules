@@ -17,7 +17,7 @@ A policy fica em [`policies/aws_lbc_iam_policy.json`](./policies/aws_lbc_iam_pol
 
 ```hcl
 module "lb_controller" {
-  source = "github.com/fiap-tech-challenge-devops/terraform-aws-modules//eks-aws-lb-controller?ref=v1.0.0"
+  source = "github.com/fiap-hackathon-dclt/terraform-aws-modules//eks-aws-lb-controller?ref=v1.0.0"
 
   cluster_name      = module.eks.cluster_name
   oidc_provider_arn = module.eks.oidc_provider_arn
@@ -70,7 +70,7 @@ Isso é responsabilidade do módulo `vpc`, não deste.
 | Nome      | Versão   |
 |-----------|----------|
 | terraform | >= 1.5   |
-| aws       | >= 5.40  |
+| aws       | >= 6.0   |
 
 ## Variáveis de entrada
 
