@@ -5,6 +5,7 @@ Provisiona uma VPC na AWS com subnets públicas e privadas distribuídas em múl
 ## Recursos criados
 
 - `aws_vpc`
+- `aws_default_security_group` – o security group padrão da VPC, sem nenhuma regra: não é usado, e o que cair nele por engano fica isolado
 - `aws_subnet` – públicas e privadas, uma por AZ
 - `aws_internet_gateway`
 - `aws_nat_gateway` + `aws_eip` – único (econômico) ou um por AZ (HA)

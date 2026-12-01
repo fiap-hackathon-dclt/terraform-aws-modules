@@ -8,7 +8,7 @@ Como os demais módulos do repositório, é independente: recebe a rede (`vpc_id
 
 - `aws_db_instance` – a instância RDS
 - `aws_db_subnet_group` – grupo de subnets onde a instância é provisionada
-- `aws_security_group` + regras de ingress/egress – controle de acesso (opcional)
+- `aws_security_group` + regras de ingress – controle de acesso (opcional). Sem regra de saída: o RDS não inicia conexões
 - `aws_kms_key` / `aws_kms_alias` – criptografia do armazenamento (opcional)
 - `aws_iam_role` – role do Enhanced Monitoring (opcional)
 - `aws_db_parameter_group` – ajustes de parâmetros da engine (opcional)

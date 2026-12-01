@@ -35,11 +35,4 @@ resource "aws_vpc_security_group_ingress_rule" "security_group" {
   ip_protocol                  = "tcp"
 }
 
-resource "aws_vpc_security_group_egress_rule" "all" {
-  count = var.create_security_group ? 1 : 0
-
-  security_group_id = aws_security_group.rds[0].id
-  description       = "Permite todo o trafego de saida"
-  cidr_ipv4         = "0.0.0.0/0"
-  ip_protocol       = "-1"
-}
+# Sem regra de saída: o RDS não inicia conexões, e o security group é stateful (a resposta passa).
