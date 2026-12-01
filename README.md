@@ -50,6 +50,8 @@ module "vpc" {
 
 Uma tag por repositório, em versionamento semântico, começando em **`v1.0.0`**, a primeira adaptada à SolidaryTech. A numeração do ToggleMaster (`v0.1.0`) não continua aqui ([ADR 0026](https://github.com/fiap-hackathon-dclt/.github/blob/main/docs/decisoes/0026-provider-aws-6-e-modulos-v1.md)).
 
+**Uma tag publicada não muda.** O ruleset `tags-imutaveis` bloqueia mover e apagar qualquer tag `v*`; criar continua livre. É o que permite ao `solidarytech-iac` referenciar os módulos por tag, e não por hash de commit, sem que o Checkov precise reprovar ([ADR 0027](https://github.com/fiap-hackathon-dclt/.github/blob/main/docs/decisoes/0027-esteira-de-iac-e-stage-foundation.md)). Corrigir uma versão é publicar a próxima.
+
 ### O que mudou na v1.0.0
 
 Todos os módulos foram validados com o Terraform 1.17 e o provider AWS 6. Dois usavam `data.aws_region.current.name`, obsoleto no provider 6, e passaram para `data.aws_region.current.region`, que só existe a partir dele:
