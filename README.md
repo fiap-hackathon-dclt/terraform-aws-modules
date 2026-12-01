@@ -21,6 +21,7 @@ Esta biblioteca é a cópia da [biblioteca do ToggleMaster](https://github.com/f
 | [`sqs`](sqs/) | Fila SQS Standard ou FIFO, com dead-letter queue e criptografia |
 | [`elasticache`](elasticache/) | Redis ou Valkey em replication group, com criptografia em repouso e em trânsito |
 | [`ecr`](ecr/) | Um ou mais repositórios de imagem com tag imutável, scan no push e lifecycle policy |
+| [`s3`](s3/) | Bucket sem acesso público e sem ACLs, só TLS, com lifecycle e notificação para SQS |
 | [`iam-irsa`](iam-irsa/) | Role IAM assumível por service accounts do cluster |
 | [`secrets-manager`](secrets-manager/) | Segredo no Secrets Manager, como string ou mapa JSON |
 | [`ec2`](ec2/) | Instância EC2 com IMDSv2, EBS criptografado e security group dedicado |
@@ -51,6 +52,10 @@ module "vpc" {
 Uma tag por repositório, em versionamento semântico, começando em **`v1.0.0`**, a primeira adaptada à SolidaryTech. A numeração do ToggleMaster (`v0.1.0`) não continua aqui ([ADR 0026](https://github.com/fiap-hackathon-dclt/.github/blob/main/docs/decisoes/0026-provider-aws-6-e-modulos-v1.md)).
 
 **Uma tag publicada não muda.** O ruleset `tags-imutaveis` bloqueia mover e apagar qualquer tag `v*`; criar continua livre. É o que permite ao `solidarytech-iac` referenciar os módulos por tag, e não por hash de commit, sem que o Checkov precise reprovar ([ADR 0027](https://github.com/fiap-hackathon-dclt/.github/blob/main/docs/decisoes/0027-esteira-de-iac-e-stage-foundation.md)). Corrigir uma versão é publicar a próxima.
+
+### O que mudou na v1.1.0
+
+Módulo novo, [`s3`](s3/), escrito para o bucket de relatórios dos scanners da stage `infra` ([ADR 0019](https://github.com/fiap-hackathon-dclt/.github/blob/main/docs/decisoes/0019-relatorios-no-s3-importados-pelo-keda.md)), e reaproveitável no DR. É o primeiro módulo escrito na SolidaryTech, e não copiado do ToggleMaster. Exige o provider AWS `>= 6.0`. Os demais módulos não mudaram.
 
 ### O que mudou na v1.0.0
 
