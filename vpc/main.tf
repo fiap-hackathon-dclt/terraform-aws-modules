@@ -16,6 +16,12 @@ resource "aws_vpc" "main" {
   tags = merge(var.tags, { Name = "vpc-${var.name}" })
 }
 
+# O security group padrão não é usado; sem regras, o que cair nele por engano fica isolado.
+resource "aws_default_security_group" "default" {
+  vpc_id = aws_vpc.main.id
+  tags   = merge(var.tags, { Name = "sg-${var.name}-default-sem-regras" })
+}
+
 resource "aws_internet_gateway" "igw" {
   count = length(var.public_subnet_cidrs) > 0 ? 1 : 0
 

@@ -198,7 +198,7 @@ aws_partition (data)
   │
   ├─ aws_kms_key.rds ─► aws_kms_alias.rds
   │        │
-  ├─ aws_security_group.rds ─► ingress/egress rules
+  ├─ aws_security_group.rds ─► ingress rules (sem egress)
   │        │
   ├─ aws_db_subnet_group.rds
   │        │

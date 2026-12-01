@@ -55,7 +55,13 @@ Uma tag por repositório, em versionamento semântico, começando em **`v1.0.0`*
 
 ### O que mudou na v1.1.0
 
-Módulo novo, [`s3`](s3/), escrito para o bucket de relatórios dos scanners da stage `infra` ([ADR 0019](https://github.com/fiap-hackathon-dclt/.github/blob/main/docs/decisoes/0019-relatorios-no-s3-importados-pelo-keda.md)), e reaproveitável no DR. É o primeiro módulo escrito na SolidaryTech, e não copiado do ToggleMaster. Exige o provider AWS `>= 6.0`. Os demais módulos não mudaram.
+| Mudança | Por quê |
+|---|---|
+| **Módulo novo, [`s3`](s3/)**, com provider AWS `>= 6.0` | O bucket de relatórios dos scanners da stage `infra` ([ADR 0019](https://github.com/fiap-hackathon-dclt/.github/blob/main/docs/decisoes/0019-relatorios-no-s3-importados-pelo-keda.md)), reaproveitável no DR. É o primeiro módulo escrito na SolidaryTech, e não copiado do ToggleMaster |
+| **`rds`: sem regra de saída no security group** | O RDS não inicia conexões. O Trivy acusava `AWS-0104` (CRITICAL). Quem já aplicou a v1.0.0 vê a regra ser removida no próximo apply |
+| **`vpc`: o security group padrão da VPC fica sem regras** | Ele não é usado. O Checkov acusava `CKV2_AWS_12` |
+
+Os dois achados apareceram quando o `solidarytech-iac` passou a escanear o código dos módulos ([desafio 0015](https://github.com/fiap-hackathon-dclt/.github/blob/main/docs/desafios/0015-codigo-dos-modulos-sem-scan.md)).
 
 ### O que mudou na v1.0.0
 
