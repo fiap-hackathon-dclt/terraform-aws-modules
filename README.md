@@ -53,6 +53,12 @@ Uma tag por repositório, em versionamento semântico, começando em **`v1.0.0`*
 
 **Uma tag publicada não muda.** O ruleset `tags-imutaveis` bloqueia mover e apagar qualquer tag `v*`; criar continua livre. É o que permite ao `solidarytech-iac` referenciar os módulos por tag, e não por hash de commit, sem que o Checkov precise reprovar ([ADR 0027](https://github.com/fiap-hackathon-dclt/.github/blob/main/docs/decisoes/0027-esteira-de-iac-e-stage-foundation.md)). Corrigir uma versão é publicar a próxima.
 
+### O que mudou na v1.2.0
+
+| Mudança | Por quê |
+|---|---|
+| **`eks-karpenter`: a policy do controller igual à oficial do Karpenter 1.15.3** | Faltavam 5 permissões de recursos posteriores à 1.3, de onde o módulo veio: `ec2:DescribeCapacityReservations`, `ec2:DescribeInstanceStatus`, `ec2:DescribePlacementGroups`, `ec2:RebootInstances` e `iam:ListInstanceProfiles`. Saiu o `ec2:DescribeAvailabilityZones`, que a oficial não usa ([desafio 0017](https://github.com/fiap-hackathon-dclt/.github/blob/main/docs/desafios/0017-policy-do-karpenter-da-era-1-3.md)). O Karpenter 1.15 é o exigido pelo EKS 1.37 |
+
 ### O que mudou na v1.1.0
 
 | Mudança | Por quê |

@@ -52,10 +52,12 @@ Ou, prontos como mapa, em `module.karpenter.helm_values`:
 ```bash
 terraform output -json helm_values | jq . > karpenter-values.yaml
 helm upgrade --install karpenter oci://public.ecr.aws/karpenter/karpenter \
-  --version "1.3.3" --namespace kube-system -f karpenter-values.yaml
+  --version "1.15.3" --namespace kube-system -f karpenter-values.yaml
 ```
 
-> **A versão do chart é escolha sua** — o módulo não tem opinião nem default. Karpenter `>= 1.2` é necessário para Kubernetes 1.32; abaixo disso o controller sobe e morre com `not compatible with K8s version 1.32`.
+> **A versão do chart é escolha sua**: o módulo não tem opinião nem default. Cada versão do Kubernetes exige uma faixa mínima do Karpenter; o Kubernetes 1.37, por exemplo, só é suportado pela linha 1.15.x ([matriz de compatibilidade](https://karpenter.sh/docs/upgrading/compatibility/)).
+>
+> **A policy do controller acompanha a do Karpenter 1.15.3** (`policies/karpenter_controller_iam_policy.json.tftpl`, igual à do `cloudformation.yaml` oficial da versão). Uma versão mais nova pode exigir permissões novas: compare antes de subir o chart.
 
 ### `EC2NodeClass`
 
