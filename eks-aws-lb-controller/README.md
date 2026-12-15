@@ -41,12 +41,14 @@ terraform output -json helm_values | jq . > lbc-values.yaml
 
 helm repo add eks https://aws.github.io/eks-charts
 helm upgrade --install aws-load-balancer-controller eks/aws-load-balancer-controller \
-  --version "1.8.1" --namespace kube-system -f lbc-values.yaml
+  --version "3.8.0" --namespace kube-system -f lbc-values.yaml
 ```
 
 O output `helm_values` já traz `clusterName`, `vpcId`, `region` e o bloco `serviceAccount` com a annotation da role.
 
-> **A versão do chart é escolha sua** — o módulo não tem opinião nem default.
+> **A versão do chart é escolha sua**: o módulo não tem opinião nem default.
+>
+> **A policy acompanha a do controller v3.8.0** (`docs/install/iam_policy.json` da tag). Uma versão mais nova pode exigir permissões novas: compare antes de subir o chart.
 
 ## Pontos de atenção
 
