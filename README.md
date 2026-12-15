@@ -53,6 +53,12 @@ Uma tag por repositório, em versionamento semântico, começando em **`v1.0.0`*
 
 **Uma tag publicada não muda.** O ruleset `tags-imutaveis` bloqueia mover e apagar qualquer tag `v*`; criar continua livre. É o que permite ao `solidarytech-iac` referenciar os módulos por tag, e não por hash de commit, sem que o Checkov precise reprovar ([ADR 0027](https://github.com/fiap-hackathon-dclt/.github/blob/main/docs/decisoes/0027-esteira-de-iac-e-stage-foundation.md)). Corrigir uma versão é publicar a próxima.
 
+### O que mudou na v1.3.0
+
+| Mudança | Por quê |
+|---|---|
+| **`eks-aws-lb-controller`: a policy igual à oficial do controller v3.8.0** | A policy veio do ToggleMaster, da época do chart 1.8, e faltavam 11 ações: `ec2:DescribeIpamPools`, `ec2:DescribeRouteTables`, `ec2:GetSecurityGroupsForVpc`, `ec2:ValidateSecurityGroupQuotasForInterface`, `elasticloadbalancing:DescribeCapacityReservation`, `DescribeListenerAttributes`, `ModifyCapacityReservation`, `ModifyIpPools`, `ModifyListenerAttributes`, `SetRulePriorities` e `secretsmanager:CreateSecret`, restrita a segredos `elasticloadbalancing-nlb*` ([desafio 0035](https://github.com/fiap-hackathon-dclt/.github/blob/main/docs/desafios/0035-policy-do-lb-controller-desatualizada.md)). O arquivo volta a ser cópia literal do oficial, com a indentação original |
+
 ### O que mudou na v1.2.0
 
 | Mudança | Por quê |
