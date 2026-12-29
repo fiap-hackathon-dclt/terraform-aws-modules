@@ -169,6 +169,7 @@ variable "cluster_addons" {
     service_account_role_arn    = optional(string)
     configuration_values        = optional(string)
     preserve                    = optional(bool, true)
+    before_compute              = optional(bool, false)
     resolve_conflicts_on_create = optional(string, "OVERWRITE")
     resolve_conflicts_on_update = optional(string, "OVERWRITE")
   }))

@@ -78,7 +78,7 @@ output "node_groups" {
 output "cluster_addons" {
   description = "Atributos dos EKS add-ons gerenciados, indexados pelo nome do add-on."
   value = {
-    for k, addon in aws_eks_addon.managed : k => {
+    for k, addon in merge(aws_eks_addon.before_compute, aws_eks_addon.managed) : k => {
       arn     = addon.arn
       version = addon.addon_version
     }

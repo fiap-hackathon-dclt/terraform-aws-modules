@@ -73,7 +73,7 @@ module "eks" {
   cluster_addons = {
     coredns                = {}
     kube-proxy             = {}
-    vpc-cni                = {}
+    vpc-cni                = { before_compute = true }
     eks-pod-identity-agent = {}
   }
 

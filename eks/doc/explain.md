@@ -254,8 +254,13 @@ resource "aws_eks_node_group" "managed" {
 ## `addons.tf` — add-ons gerenciados
 
 ```hcl
+resource "aws_eks_addon" "before_compute" {
+  for_each = { for name, addon in var.cluster_addons : name => addon if addon.before_compute }
+  # mesmos atributos do managed, sem depends_on
+}
+
 resource "aws_eks_addon" "managed" {
-  for_each = var.cluster_addons
+  for_each = { for name, addon in var.cluster_addons : name => addon if !addon.before_compute }
 
   preserve                    = each.value.preserve
   resolve_conflicts_on_create = each.value.resolve_conflicts_on_create
@@ -271,7 +276,9 @@ resource "aws_eks_addon" "managed" {
 
 **`resolve_conflicts_on_create/update = "OVERWRITE"`** — quando o add-on gerenciado encontra configurações customizadas (feitas manualmente no cluster), sobrescreve com os valores padrão. A alternativa `PRESERVE` manteria as customizações mas pode impedir atualizações. Para ambientes gerenciados 100% por código, `OVERWRITE` é a escolha correta.
 
-**`depends_on = [aws_eks_node_group.managed]`** — alguns add-ons (especialmente `coredns`) precisam que exista ao menos um node disponível para serem instalados. Sem este `depends_on`, o EKS tentaria instalar os add-ons enquanto ainda não há nodes, resultando em erro.
+**`depends_on = [aws_eks_node_group.managed]`** — alguns add-ons, como o `coredns`, precisam de ao menos um node disponível para ficarem prontos. Sem este `depends_on`, o EKS tentaria instalá-los enquanto ainda não há nodes, resultando em erro.
+
+**`before_compute`** — o caso contrário, para o `vpc-cni`. A AWS calcula o limite de pods na criação do node group, com o `vpc-cni` que existir naquele momento. São dois recursos porque o `depends_on` vale para o recurso inteiro, não para uma entrada do `for_each`. O node group depende do primeiro, e o segundo depende do node group.
 
 ---
 
@@ -386,7 +393,9 @@ aws_partition (data)
   │   aws_iam_openid   aws_iam_role.node  + attachments
   │   _connect_        │
   │   provider.oidc    │
-  │        │           ▼
+  │        │           │    aws_eks_addon.before_compute (vpc-cni)
+  │        │           │           │   depende só do cluster
+  │        │           ▼           ▼
   │        │    aws_eks_node_group.managed (um por entrada)
   │        │           │
   │        │    ┌──────┴───────────┐

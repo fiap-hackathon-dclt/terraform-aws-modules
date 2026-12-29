@@ -53,6 +53,12 @@ Uma tag por repositório, em versionamento semântico, começando em **`v1.0.0`*
 
 **Uma tag publicada não muda.** O ruleset `tags-imutaveis` bloqueia mover e apagar qualquer tag `v*`; criar continua livre. É o que permite ao `solidarytech-iac` referenciar os módulos por tag, e não por hash de commit, sem que o Checkov precise reprovar ([ADR 0027](https://github.com/fiap-hackathon-dclt/.github/blob/main/docs/decisoes/0027-esteira-de-iac-e-stage-foundation.md)). Corrigir uma versão é publicar a próxima.
 
+### O que mudou na v1.4.0
+
+| Mudança | Por quê |
+|---|---|
+| **`eks`: a opção `before_compute` em `cluster_addons`** | O add-on marcado nasce antes dos nós. O `vpc-cni` era configurado depois deles, e os nós `t3.large` paravam em 29 pods, mesmo com prefix delegation ([desafio 0055](https://github.com/fiap-hackathon-dclt/.github/blob/main/docs/desafios/0055-nos-fixos-param-em-29-pods.md)). O padrão é `false`: sem a opção, nada muda |
+
 ### O que mudou na v1.3.0
 
 | Mudança | Por quê |
