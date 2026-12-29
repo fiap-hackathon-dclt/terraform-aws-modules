@@ -39,7 +39,7 @@ module "eks" {
   cluster_addons = {
     coredns    = {}
     kube-proxy = {}
-    vpc-cni    = {}
+    vpc-cni    = { before_compute = true }
   }
 
   tags = {
@@ -121,13 +121,18 @@ node_groups = {
 ```hcl
 cluster_addons = {
   vpc-cni = {
-    version                  = "v1.18.1-eksbuild.3"      # opcional, fixa a versão
-    service_account_role_arn = module.vpc_cni_irsa.arn   # opcional (IRSA)
-    configuration_values     = jsonencode({})            # opcional
+    version                  = "v1.18.1-eksbuild.3"         # opcional, fixa a versão
+    service_account_role_arn = module.vpc_cni_irsa.role_arn  # opcional (IRSA)
+    configuration_values     = jsonencode({})               # opcional
     preserve                 = true
+    before_compute           = true                         # opcional, cria o add-on antes dos nós (padrão: false)
   }
 }
 ```
+
+> **Use `before_compute = true` no `vpc-cni`.** A AWS calcula o limite de pods na criação do node group, com o `vpc-cni` que existir naquele momento. Se ele for configurado depois, o prefix delegation não entra na conta. O `coredns` precisa ficar no padrão, porque roda nos nós.
+>
+> **Ligue a opção com o cluster ainda por criar.** Num cluster no ar, os nós que já existem não mudam, e o add-on troca de endereço no state: o Terraform apaga um e cria o outro sem ordem garantida, e o apply pode falhar.
 
 ### Estrutura de `access_entries`
 

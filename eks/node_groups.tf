@@ -45,5 +45,6 @@ resource "aws_eks_node_group" "managed" {
   depends_on = [
     aws_iam_role_policy_attachment.node,
     aws_iam_role_policy_attachment.node_additional,
+    aws_eks_addon.before_compute,
   ]
 }
