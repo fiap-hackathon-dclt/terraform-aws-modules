@@ -16,8 +16,8 @@ Esta biblioteca é a cópia da [biblioteca do ToggleMaster](https://github.com/f
 | [`eks`](eks/) | Cluster EKS: control plane, managed node groups, add-ons, OIDC para IRSA, KMS para secrets, logs e access entries |
 | [`eks-karpenter`](eks-karpenter/) | A parte AWS do Karpenter: role dos nós, IRSA do controller, fila de interrupção e regras do EventBridge |
 | [`eks-aws-lb-controller`](eks-aws-lb-controller/) | A IRSA do AWS Load Balancer Controller, com a policy oficial |
-| [`rds`](rds/) | Instância RDS com subnet group, security group, KMS, senha no Secrets Manager e Enhanced Monitoring |
-| [`dynamodb`](dynamodb/) | Tabela DynamoDB com GSI/LSI, TTL, Point-in-Time Recovery, Streams e KMS opcional |
+| [`rds`](rds/) | Instância RDS, normal ou réplica de leitura, com subnet group, security group, KMS, senha no Secrets Manager e Enhanced Monitoring |
+| [`dynamodb`](dynamodb/) | Tabela DynamoDB com GSI/LSI, TTL, cópia em outras regiões, Point-in-Time Recovery, Streams e KMS opcional |
 | [`sqs`](sqs/) | Fila SQS Standard ou FIFO, com dead-letter queue e criptografia |
 | [`elasticache`](elasticache/) | Redis ou Valkey em replication group, com criptografia em repouso e em trânsito |
 | [`ecr`](ecr/) | Um ou mais repositórios de imagem com tag imutável, scan no push e lifecycle policy |
@@ -52,6 +52,16 @@ module "vpc" {
 Uma tag por repositório, em versionamento semântico, começando em **`v1.0.0`**, a primeira adaptada à SolidaryTech. A numeração do ToggleMaster (`v0.1.0`) não continua aqui ([ADR 0026](https://github.com/fiap-hackathon-dclt/.github/blob/main/docs/decisoes/0026-provider-aws-6-e-modulos-v1.md)).
 
 **Uma tag publicada não muda.** O ruleset `tags-imutaveis` bloqueia mover e apagar qualquer tag `v*`; criar continua livre. É o que permite ao `solidarytech-iac` referenciar os módulos por tag, e não por hash de commit, sem que o Checkov precise reprovar ([ADR 0027](https://github.com/fiap-hackathon-dclt/.github/blob/main/docs/decisoes/0027-esteira-de-iac-e-stage-foundation.md)). Corrigir uma versão é publicar a próxima.
+
+### O que mudou na v1.5.0
+
+O que a recuperação de desastre em outra região precisa. Sem as opções novas, `rds` e `dynamodb` criam os mesmos recursos de antes.
+
+| Mudança | Por quê |
+|---|---|
+| **`rds`: a variável `replicate_source_db`** | O banco nasce como réplica de leitura de outro, em outra região, e vira independente quando a variável volta a `null` ([ADR 0123](https://github.com/fiap-hackathon-dclt/.github/blob/main/docs/decisoes/0123-replica-do-banco-em-ohio-com-rpo-de-1-min-e-rto-de-1-h.md)) |
+| **`dynamodb`: a variável `replica_regions`** | A tabela ganha uma cópia em cada região informada, com a mesma proteção contra exclusão ([ADR 0125](https://github.com/fiap-hackathon-dclt/.github/blob/main/docs/decisoes/0125-tabelas-do-dynamodb-globais.md)). O módulo passa a exigir o provider AWS `>= 6.9`, a primeira versão que protege a cópia |
+| **`eks`: a role dos nós nasce mesmo sem node groups** | O cluster pode ser criado sem máquinas e ganhar os nós depois, desde que o `coredns` e o EBS CSI esperem por eles ([ADR 0126](https://github.com/fiap-hackathon-dclt/.github/blob/main/docs/decisoes/0126-cluster-de-ohio-pronto-sem-maquinas.md)). Quem já usa node groups não vê mudança; sem eles, a role passa a ser criada, a não ser com `create_node_iam_role = false` |
 
 ### O que mudou na v1.4.0
 

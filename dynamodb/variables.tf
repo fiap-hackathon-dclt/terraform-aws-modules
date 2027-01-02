@@ -106,6 +106,12 @@ variable "stream_view_type" {
   default     = null
 }
 
+variable "replica_regions" {
+  description = "Regiões que recebem uma cópia da tabela, como tabela global. Vazio, a tabela fica só na região do provider. Com alguma, o stream é ligado com NEW_AND_OLD_IMAGES."
+  type        = set(string)
+  default     = []
+}
+
 variable "server_side_encryption_enabled" {
   description = "Habilita a criptografia gerenciada por KMS. Quando false, a tabela ainda é criptografada com a chave própria da AWS (sem custo)."
   type        = bool

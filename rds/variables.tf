@@ -63,6 +63,12 @@ variable "kms_key_deletion_window_in_days" {
   default     = 30
 }
 
+variable "replicate_source_db" {
+  description = "ARN do banco de origem, para criar uma réplica de leitura. null cria um banco normal ou promove a réplica que já existe. Na réplica e depois da promoção, passe db_name e username como null."
+  type        = string
+  default     = null
+}
+
 variable "db_name" {
   description = "Nome do banco de dados inicial criado na instância. Quando nulo, nenhum banco é criado automaticamente."
   type        = string

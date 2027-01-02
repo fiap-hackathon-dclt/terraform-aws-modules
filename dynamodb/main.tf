@@ -17,8 +17,9 @@ resource "aws_dynamodb_table" "main" {
   table_class                 = var.table_class
   deletion_protection_enabled = var.deletion_protection_enabled
 
-  stream_enabled   = var.stream_enabled
-  stream_view_type = var.stream_enabled ? var.stream_view_type : null
+  # A tabela global exige o stream com as duas imagens.
+  stream_enabled   = var.stream_enabled || length(var.replica_regions) > 0
+  stream_view_type = length(var.replica_regions) > 0 ? "NEW_AND_OLD_IMAGES" : (var.stream_enabled ? var.stream_view_type : null)
 
   dynamic "attribute" {
     for_each = var.attributes
@@ -68,6 +69,16 @@ resource "aws_dynamodb_table" "main" {
     content {
       enabled     = true
       kms_key_arn = local.kms_key_arn
+    }
+  }
+
+  dynamic "replica" {
+    for_each = var.replica_regions
+    content {
+      region_name = replica.value
+      # Não vem da tabela: sem isto, a cópia nasce sem a proteção.
+      deletion_protection_enabled = var.deletion_protection_enabled
+      propagate_tags              = true
     }
   }
 

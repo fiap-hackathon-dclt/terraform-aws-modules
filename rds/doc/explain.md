@@ -72,20 +72,21 @@ resource "aws_db_instance" "main" {
   max_allocated_storage = var.max_allocated_storage > 0 ? var.max_allocated_storage : null
 
   manage_master_user_password = var.manage_master_user_password ? true : null
-  password                    = var.manage_master_user_password ? null : var.password
+  password = var.manage_master_user_password || var.replicate_source_db != null ? null : var.password
 
   kms_key_id = var.storage_encrypted ? local.kms_key_arn : null
 
-  final_snapshot_identifier = var.skip_final_snapshot ? null : coalesce(var.final_snapshot_identifier, "${var.name}-final-snapshot")
+  final_snapshot_identifier = var.skip_final_snapshot || var.replicate_source_db != null ? null : coalesce(var.final_snapshot_identifier, "${var.name}-final-snapshot")
 }
 ```
 
 Vários argumentos usam o padrão `condição ? valor : null`. No Terraform, passar `null` faz o argumento ser **omitido** (como se não tivesse sido escrito), deixando a AWS aplicar o comportamento padrão. Isso é usado para:
 
 - **`max_allocated_storage`** — omitido quando 0, pois o valor 0 não é válido para a AWS; omitir desliga o autoscaling.
-- **`manage_master_user_password` / `password`** — mutuamente exclusivos. Apenas um dos dois é enviado, nunca ambos, evitando erro da API.
+- **`manage_master_user_password` / `password`** — mutuamente exclusivos. Apenas um dos dois é enviado, nunca ambos, evitando erro da API. A réplica também não recebe senha: ela usa a da origem, e a própria só entra na promoção.
+- **`replicate_source_db`** — com um ARN, a instância nasce como réplica daquele banco. Com `null`, é um banco normal; se antes era réplica, a mudança a promove.
 - **`kms_key_id`** — só faz sentido quando há criptografia.
-- **`final_snapshot_identifier`** — a AWS exige um nome de snapshot ao destruir, **a menos que** `skip_final_snapshot` seja true. A condicional cobre os dois casos.
+- **`final_snapshot_identifier`** — a AWS exige um nome de snapshot ao destruir, **a menos que** `skip_final_snapshot` seja true. A condicional cobre os dois casos, e também a réplica, que a AWS só deixa apagar sem snapshot final.
 
 ---
 

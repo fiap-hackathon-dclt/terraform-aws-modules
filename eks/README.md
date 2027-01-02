@@ -78,7 +78,7 @@ Um exemplo completo, copiável e pronto para uso está em [`example/`](./example
 | `bootstrap_cluster_creator_admin_permissions` | Concede admin ao criador do cluster. | `bool` | `true` | não |
 | `create_cluster_iam_role` | Cria a role do control plane. | `bool` | `true` | não |
 | `cluster_iam_role_arn` | Role existente do control plane. | `string` | `null` | não |
-| `create_node_iam_role` | Cria a role compartilhada dos nodes. | `bool` | `true` | não |
+| `create_node_iam_role` | Cria a role compartilhada dos nodes, mesmo sem node groups. | `bool` | `true` | não |
 | `node_iam_role_arn` | Role existente dos nodes. | `string` | `null` | não |
 | `node_iam_role_additional_policies` | Políticas IAM extras para os nodes. | `map(string)` | `{}` | não |
 | `enable_irsa` | Cria o OIDC provider (IRSA). | `bool` | `true` | não |
@@ -115,6 +115,10 @@ node_groups = {
 ```
 
 > O `desired_size` é ignorado em atualizações (`ignore_changes`) para não conflitar com o Cluster Autoscaler / Karpenter.
+
+### Cluster sem máquinas
+
+Sem `node_groups`, o cluster nasce com a role dos nodes pronta, e as máquinas podem entrar depois. Enquanto não houver nodes, deixe o `coredns` fora de `cluster_addons` e use `enable_ebs_csi_driver = false`: os dois só ficam ativos com um node para rodar, e o apply ficaria esperando. O `vpc-cni` e o `kube-proxy` podem nascer antes.
 
 ### Estrutura de `cluster_addons`
 
