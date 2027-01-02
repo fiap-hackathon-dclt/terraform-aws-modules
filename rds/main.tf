@@ -29,6 +29,9 @@ resource "aws_db_subnet_group" "rds" {
 resource "aws_db_instance" "main" {
   identifier = var.name
 
+  # Em outra região, a origem é o ARN. Trocar por null promove a réplica.
+  replicate_source_db = var.replicate_source_db
+
   engine         = var.engine
   engine_version = var.engine_version
   instance_class = var.instance_class
@@ -44,7 +47,8 @@ resource "aws_db_instance" "main" {
   port     = local.port
 
   manage_master_user_password = var.manage_master_user_password ? true : null
-  password                    = var.manage_master_user_password ? null : var.password
+  # A réplica usa a senha da origem; a própria só entra na promoção.
+  password = var.manage_master_user_password || var.replicate_source_db != null ? null : var.password
 
   multi_az               = var.multi_az
   publicly_accessible    = var.publicly_accessible
@@ -66,9 +70,10 @@ resource "aws_db_instance" "main" {
   performance_insights_enabled    = var.performance_insights_enabled
   enabled_cloudwatch_logs_exports = var.enabled_cloudwatch_logs_exports
 
-  deletion_protection       = var.deletion_protection
-  skip_final_snapshot       = var.skip_final_snapshot
-  final_snapshot_identifier = var.skip_final_snapshot ? null : coalesce(var.final_snapshot_identifier, "${var.name}-final-snapshot")
+  deletion_protection = var.deletion_protection
+  # A AWS não aceita snapshot final ao apagar uma réplica.
+  skip_final_snapshot       = var.skip_final_snapshot || var.replicate_source_db != null
+  final_snapshot_identifier = var.skip_final_snapshot || var.replicate_source_db != null ? null : coalesce(var.final_snapshot_identifier, "${var.name}-final-snapshot")
 
   tags = merge(var.tags, { Name = var.name })
 }

@@ -6,7 +6,7 @@ Diferente dos módulos de VPC, EKS e RDS, o DynamoDB é **serverless e regional*
 
 ## Recursos criados
 
-- `aws_dynamodb_table` – a tabela
+- `aws_dynamodb_table` – a tabela, com cópias em outras regiões (opcional)
 - `aws_kms_key` / `aws_kms_alias` – criptografia com key dedicada (opcional)
 
 ## Uso
@@ -67,6 +67,26 @@ Um exemplo completo e copiável está em [`example/`](./example).
 
 > Este módulo não gerencia auto scaling de capacidade provisionada. Se você precisa de escala automática, o modo `PAY_PER_REQUEST` já faz isso nativamente, sem configuração.
 
+## Tabela global
+
+Com `replica_regions`, a tabela ganha uma cópia em cada região informada. As cópias aceitam leitura e escrita, e as mudanças passam de uma para a outra em segundo plano:
+
+```hcl
+module "dynamodb_sessions" {
+  source = "github.com/fiap-hackathon-dclt/terraform-aws-modules//dynamodb?ref=v1.5.0"
+  # ...
+  replica_regions             = ["us-east-2"]
+  deletion_protection_enabled = true
+}
+```
+
+- **A proteção contra exclusão vale para todas.** A AWS não a repassa da tabela para a cópia, então o módulo a declara nas duas.
+- **O stream é ligado com `NEW_AND_OLD_IMAGES`**, seja qual for o valor de `stream_enabled` e `stream_view_type`: a tabela global exige.
+- **O Point-in-Time Recovery não é repassado.** `point_in_time_recovery_enabled` vale só para a tabela da região do provider.
+- **Use com `PAY_PER_REQUEST` e sem chave KMS própria.** O módulo não gerencia auto scaling nem informa uma chave na região da cópia.
+- **A tabela não pode ser apagada nas 24 horas depois de ganhar uma cópia.**
+- **Para retirar uma cópia, são dois applies:** um desliga a proteção contra exclusão, e o seguinte tira a região de `replica_regions`.
+
 ## Criptografia
 
 DynamoDB **sempre** criptografa os dados em repouso. O que muda é a chave:
@@ -85,7 +105,7 @@ Use uma KMS key dedicada quando precisar de controle de acesso à chave, auditor
 | Nome      | Versão   |
 |-----------|----------|
 | terraform | >= 1.5   |
-| aws       | >= 5.40  |
+| aws       | >= 6.9   |
 
 ## Variáveis de entrada
 
@@ -106,6 +126,7 @@ Use uma KMS key dedicada quando precisar de controle de acesso à chave, auditor
 | `point_in_time_recovery_enabled` | Habilita PITR. | `bool` | `true` | não |
 | `stream_enabled` | Habilita Streams. | `bool` | `false` | não |
 | `stream_view_type` | Conteúdo do stream. | `string` | `null` | não |
+| `replica_regions` | Regiões que recebem uma cópia da tabela. | `set(string)` | `[]` | não |
 | `server_side_encryption_enabled` | Criptografia gerenciada por KMS. | `bool` | `false` | não |
 | `create_kms_key` | Cria KMS key dedicada. | `bool` | `true` | não |
 | `kms_key_arn` | KMS key existente. | `string` | `null` | não |

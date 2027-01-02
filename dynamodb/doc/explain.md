@@ -88,6 +88,8 @@ No modo on-demand, passar capacidade causaria erro — então ela é omitida com
 
 **`server_side_encryption`** — gerado só quando o usuário pede criptografia gerenciada por KMS. Sem o bloco, o DynamoDB usa a chave própria da AWS (owned key), que também criptografa, mas sem visibilidade/controle.
 
+**`replica`** — um bloco por região em `replica_regions`. A cópia não herda a proteção contra exclusão da tabela, por isso ela é declarada de novo, e `propagate_tags` leva as tags. Uma tabela global exige o stream ligado com `NEW_AND_OLD_IMAGES`: o módulo cuida disso, para o Terraform não tentar desligar no plan seguinte o que a AWS ligou.
+
 ### O que este módulo deliberadamente não faz: auto scaling
 
 O módulo **não** cria recursos de auto scaling (`aws_appautoscaling_target`/`policy`) para capacidade provisionada. Há dois motivos:

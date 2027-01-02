@@ -4,7 +4,7 @@ locals {
   cluster_role_arn         = var.create_cluster_iam_role ? aws_iam_role.cluster[0].arn : var.cluster_iam_role_arn
   control_plane_subnet_ids = distinct(concat(var.subnet_ids, var.control_plane_subnet_ids))
 
-  create_node_role = var.create_node_iam_role && length(var.node_groups) > 0
+  create_node_role = var.create_node_iam_role
   node_role_arn    = var.create_node_iam_role ? try(aws_iam_role.node[0].arn, null) : var.node_iam_role_arn
 
   enable_encryption  = var.create_kms_key || var.kms_key_arn != null

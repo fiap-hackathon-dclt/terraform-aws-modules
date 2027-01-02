@@ -97,7 +97,7 @@ variable "cluster_iam_role_arn" {
 }
 
 variable "create_node_iam_role" {
-  description = "Cria a IAM role compartilhada pelos node groups gerenciados. Defina como false para informar uma role existente."
+  description = "Cria a IAM role compartilhada pelos node groups gerenciados, mesmo sem nenhum definido. Defina como false para informar uma role existente."
   type        = bool
   default     = true
 }

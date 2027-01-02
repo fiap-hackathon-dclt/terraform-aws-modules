@@ -6,7 +6,7 @@ Como os demais módulos do repositório, é independente: recebe a rede (`vpc_id
 
 ## Recursos criados
 
-- `aws_db_instance` – a instância RDS
+- `aws_db_instance` – a instância RDS, normal ou como réplica de leitura de outra
 - `aws_db_subnet_group` – grupo de subnets onde a instância é provisionada
 - `aws_security_group` + regras de ingress – controle de acesso (opcional). Sem regra de saída: o RDS não inicia conexões
 - `aws_kms_key` / `aws_kms_alias` – criptografia do armazenamento (opcional)
@@ -52,6 +52,38 @@ Um exemplo completo e copiável (VPC + RDS) está em [`example/`](./example).
 
 Por padrão (`manage_master_user_password = true`), a senha do usuário master é gerada e rotacionada pelo AWS Secrets Manager — ela **nunca** aparece no state do Terraform. O ARN do secret é exposto no output `master_user_secret_arn`. Para informar uma senha própria, defina `manage_master_user_password = false` e passe `password`.
 
+## Réplica de leitura em outra região
+
+Com o ARN de um banco existente em `replicate_source_db`, a instância nasce como réplica dele e recebe os dados em segundo plano. Trocar o ARN por `null` **promove** a réplica: ela vira um banco independente, sem ser recriada.
+
+```hcl
+module "rds_replica" {
+  source = "github.com/fiap-hackathon-dclt/terraform-aws-modules//rds?ref=v1.5.0"
+
+  name                = "app"
+  replicate_source_db = var.promover ? null : var.arn_da_origem
+
+  # Vêm da origem: precisam ser null, antes e depois da promoção.
+  db_name  = null
+  username = null
+
+  # Durante o backup, a AWS recusa a promoção.
+  backup_window = "07:00-07:30"
+
+  # Ignorada enquanto é réplica; passa a valer na promoção.
+  manage_master_user_password = false
+  password                    = random_password.replica.result
+  # ...
+}
+```
+
+- **`username` precisa ser `null`, e não apenas omitido:** o padrão do módulo é `"admin"`. Na réplica, o Terraform recusa o valor. Depois da promoção, um `username` ou um `db_name` diferente do que está no banco faz o Terraform **apagar e recriar** a instância.
+- **Use `manage_master_user_password = false`.** O RDS não aceita réplica de um banco com a senha gerenciada pelo Secrets Manager, exceto no SQL Server e no Db2.
+- **Defina `backup_window`.** A AWS recusa a promoção enquanto o backup automático da réplica está rodando. Sem um horário fixo, ela escolhe um.
+- **A chave KMS é da região da réplica.** A padrão do módulo já é criada nela. Com `create_kms_key = false`, informe em `kms_key_arn` uma chave dessa região.
+- **A réplica é apagada sem snapshot final**, porque a AWS não aceita um. Depois da promoção, volta a valer `skip_final_snapshot`.
+- **Não há volta.** Depois da promoção, o Terraform recusa o ARN de novo. Para ser réplica outra vez, o banco precisa ser apagado e criado de novo.
+
 ## Requisitos
 
 | Nome      | Versão   |
@@ -76,6 +108,7 @@ Por padrão (`manage_master_user_password = true`), a senha do usuário master �
 | `create_kms_key` | Cria KMS key dedicada. | `bool` | `true` | não |
 | `kms_key_arn` | KMS key existente. | `string` | `null` | não |
 | `kms_key_deletion_window_in_days` | Janela de exclusão da KMS key. | `number` | `30` | não |
+| `replicate_source_db` | ARN do banco de origem, para criar uma réplica (null = banco normal ou promovido). | `string` | `null` | não |
 | `db_name` | Banco inicial (null = nenhum). | `string` | `null` | não |
 | `username` | Usuário master. | `string` | `"admin"` | não |
 | `manage_master_user_password` | Senha gerenciada pelo Secrets Manager. | `bool` | `true` | não |
@@ -93,7 +126,7 @@ Por padrão (`manage_master_user_password = true`), a senha do usuário master �
 | `auto_minor_version_upgrade` | Upgrade automático de minor. | `bool` | `true` | não |
 | `copy_tags_to_snapshot` | Copia tags para snapshots. | `bool` | `true` | não |
 | `deletion_protection` | Proteção contra exclusão. | `bool` | `true` | não |
-| `skip_final_snapshot` | Pula snapshot final no destroy. | `bool` | `false` | não |
+| `skip_final_snapshot` | Pula snapshot final no destroy (sempre pulado numa réplica). | `bool` | `false` | não |
 | `final_snapshot_identifier` | Nome do snapshot final. | `string` | `null` | não |
 | `apply_immediately` | Aplica mudanças imediatamente. | `bool` | `false` | não |
 | `monitoring_interval` | Intervalo do Enhanced Monitoring (s; 0 desabilita). | `number` | `0` | não |

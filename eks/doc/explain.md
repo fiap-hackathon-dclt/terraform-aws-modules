@@ -21,7 +21,7 @@ locals {
   cluster_role_arn         = var.create_cluster_iam_role ? aws_iam_role.cluster[0].arn : var.cluster_iam_role_arn
   control_plane_subnet_ids = distinct(concat(var.subnet_ids, var.control_plane_subnet_ids))
 
-  create_node_role = var.create_node_iam_role && length(var.node_groups) > 0
+  create_node_role = var.create_node_iam_role
   node_role_arn    = var.create_node_iam_role ? try(aws_iam_role.node[0].arn, null) : var.node_iam_role_arn
 
   enable_encryption  = var.create_kms_key || var.kms_key_arn != null
@@ -40,7 +40,7 @@ Os locals centralizam as decisões condicionais do módulo para que os recursos 
 
 **`control_plane_subnet_ids`** — o EKS aceita subnets diferentes para as ENIs do control plane e para os nodes. O `distinct(concat(...))` mescla as duas listas eliminando duplicatas: se o consumidor não passar `control_plane_subnet_ids`, as ENIs vão nas mesmas subnets dos nodes.
 
-**`create_node_role`** — a role dos nodes só deve ser criada se `var.create_node_iam_role` estiver habilitado **e** houver ao menos um node group definido. Criar uma role sem nenhum node para usá-la seria desperdício.
+**`create_node_role`** — a role dos nodes nasce com o cluster, mesmo sem nenhum node group. Um cluster pode ser criado sem máquinas e ganhar os nodes depois, com a role já pronta. Role do IAM não tem custo; quem não a quer usa `create_node_iam_role = false`. Os add-ons que precisam de node (`coredns` e EBS CSI) ficam de fora até lá.
 
 **`enable_encryption` / `encryption_key_arn`** — dois caminhos possíveis: criar uma KMS key nova ou usar uma existente. Se nenhum dos dois for configurado, `enable_encryption` é `false` e o bloco `encryption_config` não é gerado.
 
